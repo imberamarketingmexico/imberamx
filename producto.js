@@ -64,6 +64,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // Function to render complete product data and remove all skeleton loading states
+    // Regla de Póliza Oficial de Garantía Imbera:
+    // - Congeladores Horizontales (HF, HFS): 12 meses de garantía en componentes específicos
+    // - Demás líneas de enfriadores (BVC, VR, VRS, VL, VRD, VRQ, G3, FGC, CCV, FVC, SVC, EVC, HR, VF, VFS, BHS, PHS, PHD, VRA, PTP, UTC, etc.): 2 años de garantía en componentes específicos
+    function getWarrantyPolicy(product) {
+        const defaultPolicy = {
+            years: 2,
+            months: 24,
+            title: 'Garantía de 2 Años',
+            badgeDesc: 'En componentes específicos contra defectos de fabricación y materiales',
+            spec: '2 Años en componentes específicos',
+            bullet: 'Garantía oficial de 2 años en componentes específicos contra cualquier defecto de fabricación y materiales.'
+        };
+
+        if (!product) return defaultPolicy;
+
+        const model = (product.model_code || '').toUpperCase().trim();
+        const name = (product.commercial_name || '').toUpperCase().trim();
+        const catName = (product.categories?.name || '').toLowerCase().trim();
+        const catSlug = (product.categories?.slug || '').toLowerCase().trim();
+
+        const isHorizontalFreezer = model.startsWith('HF') || 
+                                    model.startsWith('HFS') || 
+                                    name.startsWith('CONG HF') || 
+                                    name.startsWith('CON HFS') ||
+                                    name.includes(' HF') ||
+                                    name.includes(' HFS') ||
+                                    catName.includes('congeladores horizontales') ||
+                                    catSlug.includes('congelador-horizontal') ||
+                                    catSlug.includes('congeladores-horizontales');
+
+        if (isHorizontalFreezer) {
+            return {
+                years: 1,
+                months: 12,
+                title: 'Garantía de 12 Meses',
+                badgeDesc: 'En componentes específicos contra defectos de fabricación y materiales',
+                spec: '12 Meses en componentes específicos',
+                bullet: 'Garantía oficial de 12 meses en componentes específicos contra cualquier defecto de fabricación y materiales.'
+            };
+        }
+
+        return defaultPolicy;
+    }
+
     function renderProductData(data) {
         if (!data) return;
 
@@ -163,18 +207,41 @@ document.addEventListener('DOMContentLoaded', async () => {
             breadcrumbCat.href = `/categoria?cat=${encodeURIComponent(subCategory.slug)}`;
         }
 
+        // Póliza de Garantía Oficial (Banner, Especificación Técnica y Viñetas)
+        const warranty = getWarrantyPolicy(data);
+
+        const warrantyTitleEl = document.getElementById('warrantyBadgeTitle') || document.querySelector('.product-warranty-banner .warranty-info strong');
+        if (warrantyTitleEl) {
+            warrantyTitleEl.innerText = warranty.title;
+        }
+
+        const warrantyDescEl = document.getElementById('warrantyBadgeDesc') || document.querySelector('.product-warranty-banner .warranty-info span');
+        if (warrantyDescEl) {
+            warrantyDescEl.innerText = warranty.badgeDesc;
+        }
+
+        const specWarrantyEl = document.getElementById('spec-warranty');
+        if (specWarrantyEl) {
+            specWarrantyEl.innerText = warranty.spec;
+            specWarrantyEl.classList.remove('skeleton-shimmer');
+            specWarrantyEl.style.minWidth = '';
+        }
+
         // Description Bullets
         const bulletsList = document.querySelector('.product-bullets');
         if (bulletsList) {
+            let bulletsToRender = [];
             if (cleanBullets.length > 0) {
-                bulletsList.innerHTML = cleanBullets.map(line => `<li>${line}</li>`).join('');
+                bulletsToRender = cleanBullets.filter(line => !line.toLowerCase().includes('garant'));
+                bulletsToRender.push(warranty.bullet);
             } else {
-                bulletsList.innerHTML = `
-                    <li>Equipo de refrigeración comercial diseñado para máxima durabilidad y eficiencia energética.</li>
-                    <li>Excelente retención térmica y conservación uniforme de temperatura.</li>
-                    <li>Garantía oficial de 2 años con respaldo y servicio técnico en todo México.</li>
-                `;
+                bulletsToRender = [
+                    'Equipo de refrigeración comercial diseñado para máxima durabilidad y eficiencia energética.',
+                    'Excelente retención térmica y conservación uniforme de temperatura.',
+                    warranty.bullet
+                ];
             }
+            bulletsList.innerHTML = bulletsToRender.map(line => `<li>${line}</li>`).join('');
         }
 
         // PDF Buttons
