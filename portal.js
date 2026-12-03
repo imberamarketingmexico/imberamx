@@ -166,7 +166,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     can_capacity: local.can_capacity || p.can_capacity,
                     refrigerant: local.refrigerant || p.refrigerant,
                     certifications: local.certifications || p.certifications,
-                    category: local.category || p.category || p.door_count
+                    category: local.category || p.category || p.door_count,
+                    categories: Array.isArray(local.categories) ? local.categories : p.categories,
+                    pass_through: typeof local.pass_through === 'boolean' ? local.pass_through : p.pass_through
                 };
             }).filter(p => p.is_active !== false);
         }
@@ -253,6 +255,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
+    function getProductCategories(p) {
+        const list = [];
+        if (Array.isArray(p.categories) && p.categories.length > 0) {
+            p.categories.forEach(c => {
+                if (c && typeof c === 'string') {
+                    const clean = c.trim();
+                    if (clean && !list.some(existing => existing.toLowerCase() === clean.toLowerCase())) {
+                        list.push(clean);
+                    }
+                }
+            });
+        } else {
+            const primary = (p.category || p.door_count || 'Single door').trim();
+            if (primary) list.push(primary);
+        }
+        if (p.pass_through === true && !list.some(c => c.toLowerCase() === 'pass thru')) {
+            list.push('Pass Thru');
+        }
+        return list.length > 0 ? list : ['Single door'];
+    }
+
     // 4. Renderizar cuadrícula de productos
     function renderProducts(items) {
         if (!productsGridEl) return;
@@ -276,7 +299,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const dims = formatDimensions(p);
             const imgSrc = toSafeUrl(p.image_url) || '/images/Enfriador_VR17.jpg';
             const modelName = p.title || p.sku || 'Merchandiser';
-            const categoryName = p.category || p.door_count || 'Single door';
+            const categoryName = getProductCategories(p).join(' · ');
 
             return `
                 <div class="portal-card" data-sku="${escapeHtml(p.sku)}">
@@ -337,15 +360,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             filteredProducts = [];
         } else {
             filteredProducts = portalProducts.filter(p => {
-                const cat = (p.category || p.door_count || '').trim().toLowerCase();
-                if (!selectedCats.includes(cat)) return false;
+                const prodCats = getProductCategories(p).map(c => c.toLowerCase());
+                if (!prodCats.some(c => selectedCats.includes(c))) return false;
 
                 if (searchQuery) {
                     const haystack = [
                         p.title,
                         p.sku,
                         p.material_description,
-                        p.category,
+                        ...getProductCategories(p),
                         p.description
                     ].filter(Boolean).join(' ').toLowerCase();
                     if (!haystack.includes(searchQuery)) return false;

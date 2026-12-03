@@ -489,6 +489,15 @@ body.portal-body {
     transition: transform 0.3s ease;
 }
 
+/* Harmonize FVC20 4-Door (1384x913 wide margins) and FVC20 2-Door (1400x1120) visual scale */
+.portal-card[data-sku="VC236539000"] .portal-card-thumb,
+.portal-card[data-sku="VC237427000"] .portal-card-thumb {
+    height: 168px;
+    max-height: 168px;
+    width: auto;
+    max-width: none;
+}
+
 .portal-card:hover .portal-card-thumb {
     transform: scale(1.06);
 }
