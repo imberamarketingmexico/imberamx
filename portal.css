@@ -695,7 +695,7 @@ body.portal-body {
     overflow: hidden; /* Image mask */
     position: relative;
     border-radius: 8px;
-    background: #f8fafc;
+    background: #ffffff;
     border: 1px solid #edf2f7;
 }
 
