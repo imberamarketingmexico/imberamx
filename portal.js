@@ -145,24 +145,33 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!productsFoundOnline && portalProducts.length === 0 && window.IMBERA_PORTALS_DATA && Array.isArray(window.IMBERA_PORTALS_DATA.products)) {
             portalProducts = window.IMBERA_PORTALS_DATA.products.filter(p => p.portal_slug === currentSlug && p.is_active !== false);
         } else if (portalProducts.length > 0 && window.IMBERA_PORTALS_DATA && Array.isArray(window.IMBERA_PORTALS_DATA.products)) {
+            const localSlugProducts = window.IMBERA_PORTALS_DATA.products.filter(p => p.portal_slug === currentSlug);
             const localBySku = new Map();
-            window.IMBERA_PORTALS_DATA.products
-                .filter(p => p.portal_slug === currentSlug)
-                .forEach(p => {
-                    if (p.sku) localBySku.set(String(p.sku).trim().toLowerCase(), p);
-                });
+            localSlugProducts.forEach(p => {
+                if (p.sku) localBySku.set(String(p.sku).trim().toLowerCase(), p);
+            });
 
+            const seenSkus = new Set();
             portalProducts = portalProducts.map(p => {
                 const key = p.sku ? String(p.sku).trim().toLowerCase() : '';
+                if (key) seenSkus.add(key);
                 const local = key ? localBySku.get(key) : null;
                 if (!local) return p;
 
                 return {
                     ...p,
                     is_active: local.is_active === false ? false : p.is_active,
+                    title: local.title || p.title,
+                    model_name: local.model_name || p.model_name,
                     image_url: local.image_url || p.image_url,
                     spec_sheet_url: local.spec_sheet_url || p.spec_sheet_url,
                     material_description: local.material_description || p.material_description,
+                    description: local.description || p.description,
+                    width_in: local.width_in || p.width_in,
+                    height_in: local.height_in || p.height_in,
+                    depth_in: local.depth_in || p.depth_in,
+                    cubic_ft: local.cubic_ft || p.cubic_ft,
+                    voltage: local.voltage || p.voltage,
                     can_capacity: local.can_capacity || p.can_capacity,
                     refrigerant: local.refrigerant || p.refrigerant,
                     certifications: local.certifications || p.certifications,
@@ -171,6 +180,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                     pass_through: typeof local.pass_through === 'boolean' ? local.pass_through : p.pass_through
                 };
             }).filter(p => p.is_active !== false);
+
+            // Append any newly added active local baseline products not yet present in Supabase response
+            localSlugProducts.forEach(lp => {
+                const key = lp.sku ? String(lp.sku).trim().toLowerCase() : '';
+                if (lp.is_active !== false && key && !seenSkus.has(key)) {
+                    portalProducts.push(lp);
+                    seenSkus.add(key);
+                }
+            });
+
+            portalProducts.sort((a, b) => (a.display_order || 999) - (b.display_order || 999));
         }
 
         // Aplicar configuraciones de diseño
