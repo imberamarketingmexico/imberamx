@@ -247,11 +247,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (portal.logo_url) {
                 brandLogoEl.alt = portalName;
                 brandLogoEl.onerror = function() {
-                    if (currentSlug === 'redbull' && !this.dataset.fallbackTried) {
-                        this.dataset.fallbackTried = 'true';
-                        this.src = '/images/redbull-logo.svg';
-                        return;
-                    }
                     brandLogoEl.style.display = 'none';
                     brandFallbackEl.innerText = portalName;
                     brandFallbackEl.style.display = 'block';
@@ -711,7 +706,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </div>
                 <div class="rb-gate-card">
                     <div class="rb-gate-brand-badge">
-                        <img src="/images/redbull-logo.svg" alt="Red Bull" onerror="this.style.display='none'">
+                        <span class="rb-gate-wordmark">Red Bull Portfolio 2027</span>
                     </div>
                     <h2 class="rb-gate-title" id="rbGateTitle">Authorized Access</h2>
                     <p class="rb-gate-subtitle">Enter the portal access password to view the Imbera × Red Bull® Merchandisers catalog.</p>

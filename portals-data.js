@@ -8,10 +8,10 @@ window.IMBERA_PORTALS_DATA = {
         {
             id: 'portal-redbull',
             slug: 'redbull',
-            name: 'Red Bull Merchandisers',
+            name: 'Red Bull Portfolio 2027',
             title: 'Merchandisers',
             subtitle: 'Official Red Bull Commercial Refrigeration Catalog',
-            logo_url: '/images/redbull-logo.svg',
+            logo_url: '',
             banner_url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1920&q=80',
             primary_color: '#0C2340',     // Red Bull Deep Navy
             accent_color: '#DB0A40',      // Red Bull Crimson Red

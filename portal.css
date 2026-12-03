@@ -1145,6 +1145,18 @@ body.portal-body {
     justify-content: center;
 }
 
+.portal-portfolio-wordmark {
+    display: inline-block;
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+}
+
 .portal-redbull-badge {
     display: inline-flex;
     align-items: center;
@@ -1830,6 +1842,16 @@ html.rb-locked body > :not(#rbAccessGate) {
     width: auto;
     max-width: 220px;
     object-fit: contain;
+}
+
+.rb-gate-wordmark {
+    display: inline-block;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: #0C2340;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
 }
 
 .rb-gate-title {
