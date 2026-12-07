@@ -1491,8 +1491,8 @@
                                 </select>
                             </div>
                             <div class="hc-fg full">
-                                <label>Ciudad o Municipio</label>
-                                <input type="text" id="f-ciudad" placeholder="Ingresa tu ciudad o municipio">
+                                <label>Ciudad o Municipio *</label>
+                                <input type="text" id="f-ciudad" placeholder="Ingresa tu ciudad o municipio" required>
                             </div>
                             <div class="hc-fg full">
                                 <label>Equipos de interés</label>
@@ -1598,7 +1598,7 @@
     <script src="/catalog-data.js?v=3.0"></script>
     <script src="supabase.js" defer></script>
     <script src="supabase-client.js" defer></script>
-    <script src="/main.js?v=3.1" defer></script>
+    <script src="/main.js?v=3.2" defer></script>
 
     <script>
       let selectedVol = '';
@@ -1619,7 +1619,7 @@
 
       async function enviarHealthcareLead() {
         const btn = document.querySelector('.hc-form-submit');
-        const reqIds = ['f-nom', 'f-ape', 'f-emp', 'f-mail', 'f-tel', 'f-edo'];
+        const reqIds = ['f-nom', 'f-ape', 'f-emp', 'f-mail', 'f-tel', 'f-edo', 'f-ciudad'];
         let ok = true;
         
         reqIds.forEach(id => {
@@ -1643,13 +1643,26 @@
         btn.disabled = true;
         btn.textContent = 'Enviando...';
 
-        const enteredCity = document.getElementById('f-ciudad')?.value?.trim() || '';
+        const hcCityInput = document.getElementById('f-ciudad');
+        const enteredCity = hcCityInput?.value?.trim() || '';
+        if (hcCityInput && !enteredCity) {
+          alert('Por favor ingresa tu Ciudad o Municipio para continuar.');
+          hcCityInput.focus();
+          btn.disabled = false;
+          btn.textContent = 'Enviar Solicitud';
+          return;
+        }
+
+        const selectedState = document.getElementById('f-edo').value;
+        const distributor = (typeof window.getDistributorByState === 'function')
+          ? window.getDistributorByState(selectedState, enteredCity)
+          : null;
 
         const leadData = {
           full_name: `${document.getElementById('f-nom').value.trim()} ${document.getElementById('f-ape').value.trim()}`,
           phone: document.getElementById('f-tel').value.trim(),
           email: document.getElementById('f-mail').value.trim(),
-          state: document.getElementById('f-edo').value,
+          state: selectedState,
           product_interest: `Healthcare: ${equipos.join(', ') || 'General'}${selectedVol ? ' | Vol: ' + selectedVol : ''}`,
           message: `Empresa: ${document.getElementById('f-emp').value.trim()}\n${document.getElementById('f-msg').value.trim()}`,
           notes: [
@@ -1658,16 +1671,6 @@
           ].filter(Boolean).join(' | '),
           source_page: 'healthcare'
         };
-
-        const distributor = (typeof window.getDistributorByState === 'function')
-          ? window.getDistributorByState(leadData.state)
-          : null;
-        if (distributor) {
-          leadData.notes = [
-            `Distribuidor asignado: ${distributor.nombre} (${distributor.email})`,
-            enteredCity ? `Ciudad: ${enteredCity}` : null
-          ].filter(Boolean).join(' | ');
-        }
 
         try {
           const sb = window.imberaSupabase ? window.imberaSupabase.client() : null;

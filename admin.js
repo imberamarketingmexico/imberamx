@@ -1053,7 +1053,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // --------------------------------------------------------------------------
     // 5. LEADS TABLE & FILTERS (CON ENRUTAMIENTO DE DISTRIBUIDOR)
     // --------------------------------------------------------------------------
-    function getDistributorForState(rawState) {
+    function getDistributorForState(rawState, rawCity = '') {
         if (!rawState || typeof rawState !== 'string') {
             return { email: 'jose.gastelum@aeritek.com', nombre: 'José Gastélum', estado: 'No especificado' };
         }
@@ -1064,6 +1064,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             .toLowerCase()
             .trim();
 
+        const cleanCity = (rawCity && typeof rawCity === 'string' ? rawCity : '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+
+        // 0. Excepción Torreón (Coahuila) -> jose.gastelum@aeritek.com
+        if (cleanCity.includes('torreon') || clean.includes('torreon')) {
+            return { email: 'jose.gastelum@aeritek.com', nombre: 'José Gastélum (Torreón)', estado: rawState };
+        }
         // 1. elidiana.sanchez@aeritek.com : Puebla, Veracruz, Tlaxcala, Oaxaca
         if (['puebla', 'veracruz', 'tlaxcala', 'oaxaca'].some(s => clean.includes(s))) {
             return { email: 'elidiana.sanchez@aeritek.com', nombre: 'Elidiana Sánchez', estado: rawState };
@@ -1076,9 +1086,37 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (['aguascalientes', 'hidalgo', 'guanajuato', 'michoacan', 'queretaro', 'colima', 'jalisco', 'nayarit'].some(s => clean.includes(s))) {
             return { email: 'fernando.vazquez@aeritek.com', nombre: 'Fernando Vázquez', estado: rawState };
         }
-        // 4. ascencion.zuniga@aeritek.com : Nuevo León, Tamaulipas, San Luis Potosí, Zacatecas, Coahuila
-        if (['nuevo leon', 'tamaulipas', 'san luis potosi', 'zacatecas', 'coahuila'].some(s => clean.includes(s))) {
-            return { email: 'ascencion.zuniga@aeritek.com', nombre: 'Ascención Zúñiga', estado: rawState };
+        // 4A. Nuevo León / Coahuila (sin Torreón) -> Cooking Depot + Carlos Gaytán
+        if (clean.includes('nuevo leon') || clean.includes('coahuila')) {
+            return {
+                email: 'mayra.lopez@cookingdepot.com; carlos.gaytan@aeritek.com',
+                nombre: 'Cooking Depot / Carlos Gaytán',
+                estado: rawState
+            };
+        }
+        // 4B. Tamaulipas -> Manrich + Carlos Gaytán
+        if (clean.includes('tamaulipas')) {
+            return {
+                email: 'ventas3@manrich.com.mx; carlos.gaytan@aeritek.com',
+                nombre: 'Manrich / Carlos Gaytán',
+                estado: rawState
+            };
+        }
+        // 4C. San Luis Potosí -> Torrey Store SLP + Edmundo Victoria
+        if (clean.includes('san luis potosi')) {
+            return {
+                email: 'slp@torrey.store; edmundo.victoria@aeritek.com',
+                nombre: 'Torrey Store SLP / Edmundo Victoria',
+                estado: rawState
+            };
+        }
+        // 4D. Zacatecas -> Kitchen Depot Zacatecas + Edmundo Victoria
+        if (clean.includes('zacatecas')) {
+            return {
+                email: 'kitchendepotzac@gmail.com; edmundo.victoria@aeritek.com',
+                nombre: 'Kitchen Depot Zacatecas / Edmundo Victoria',
+                estado: rawState
+            };
         }
         // 5. jose.vergara@aeritek.com : Ciudad de México (CDMX), Estado de México, Morelos, Guerrero
         if (
@@ -1097,6 +1135,50 @@ document.addEventListener('DOMContentLoaded', async () => {
         return { email: 'jose.gastelum@aeritek.com', nombre: 'José Gastélum', estado: rawState };
     }
 
+    function extractLeadCity(l) {
+        if (!l) return '';
+        return l.city || (l.notes && l.notes.match(/Ciudad:\s*([^|]+)/)?.[1]?.trim()) || '';
+    }
+
+    function getDistributorForLead(l) {
+        if (!l) return getDistributorForState('', '');
+        const notesLower = (l.notes || '').toLowerCase();
+        const city = extractLeadCity(l);
+
+        // Conservar registros históricos previamente asignados a Ascención Zúñiga
+        if (notesLower.includes('ascencion.zuniga') || notesLower.includes('ascención zúñiga')) {
+            return {
+                email: 'ascencion.zuniga@aeritek.com',
+                nombre: 'Ascención Zúñiga (Histórico)',
+                estado: l.state || 'No especificado'
+            };
+        }
+
+        // Registros anteriores al cambio sin etiqueta de distribuidor en notes
+        if (!notesLower.includes('distribuidor asignado:') && l.created_at) {
+            const created = new Date(l.created_at);
+            const cutoff = new Date('2026-12-07T18:30:00Z');
+            const cleanState = (l.state || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+            if (
+                !isNaN(created.getTime()) &&
+                created < cutoff &&
+                ['nuevo leon', 'coahuila', 'tamaulipas', 'san luis potosi', 'zacatecas'].some(s => cleanState.includes(s))
+            ) {
+                return {
+                    email: 'ascencion.zuniga@aeritek.com',
+                    nombre: 'Ascención Zúñiga (Histórico)',
+                    estado: l.state || 'No especificado'
+                };
+            }
+        }
+
+        return getDistributorForState(l.state, city);
+    }
+
     let selectedDistributorFilter = 'all';
 
     function renderDistributorKPIs(leads) {
@@ -1104,6 +1186,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             elidiana: 0,
             saul: 0,
             fernando: 0,
+            carlos: 0,
+            edmundo: 0,
             ascencion: 0,
             vergara: 0,
             gastelum: 0
@@ -1111,7 +1195,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         let total = 0;
 
         (leads || []).forEach(l => {
-            const dist = getDistributorForState(l.state);
+            const dist = getDistributorForLead(l);
             const email = (dist.email || '').toLowerCase();
 
             if (email.includes('elidiana') || email.includes('elidana')) {
@@ -1120,6 +1204,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 counts.saul++;
             } else if (email.includes('fernando')) {
                 counts.fernando++;
+            } else if (email.includes('carlos.gaytan') || email.includes('cookingdepot') || email.includes('manrich')) {
+                counts.carlos++;
+            } else if (email.includes('edmundo.victoria') || email.includes('torrey.store') || email.includes('kitchendepotzac')) {
+                counts.edmundo++;
             } else if (email.includes('ascencion') || email.includes('ascencio')) {
                 counts.ascencion++;
             } else if (email.includes('vergara')) {
@@ -1139,6 +1227,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         setTxt('distKpiElidiana', counts.elidiana);
         setTxt('distKpiSaul', counts.saul);
         setTxt('distKpiFernando', counts.fernando);
+        setTxt('distKpiCarlos', counts.carlos);
+        setTxt('distKpiEdmundo', counts.edmundo);
         setTxt('distKpiAscencion', counts.ascencion);
         setTxt('distKpiVergara', counts.vergara);
         setTxt('distKpiGastelum', counts.gastelum);
@@ -1153,8 +1243,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         leadsTableBody.innerHTML = leads.map(l => {
             const dateStr = new Date(l.created_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-            const dist = getDistributorForState(l.state);
-            const city = l.city || (l.notes && l.notes.match(/Ciudad:\s*([^|]+)/)?.[1]?.trim()) || '';
+            const dist = getDistributorForLead(l);
+            const city = extractLeadCity(l);
             return `
                 <tr>
                     <td><small>${dateStr}</small></td>
@@ -1211,8 +1301,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             btn.addEventListener('click', () => {
                 const leadId = btn.getAttribute('data-id');
                 const l = allLeads.find(x => x.id === leadId);
-                const dist = getDistributorForState(l ? l.state : '');
-                const city = l ? (l.city || (l.notes && l.notes.match(/Ciudad:\s*([^|]+)/)?.[1]?.trim()) || '') : '';
+                const dist = getDistributorForLead(l);
+                const city = extractLeadCity(l);
+                const distEmailLinks = (dist.email || '').split(';').map(e => e.trim()).filter(Boolean).map(e => `<a href="mailto:${e}">${e}</a>`).join(' ; ');
                 if (l && leadModal && leadModalContent) {
                     leadModalContent.innerHTML = `
                         <p><strong>Fecha:</strong> ${new Date(l.created_at).toLocaleString()}</p>
@@ -1221,7 +1312,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <p><strong>Correo:</strong> <a href="mailto:${l.email}">${l.email}</a></p>
                         <p><strong>Estado / Región:</strong> ${l.state || 'N/A'}</p>
                         ${city ? `<p><strong>Ciudad / Municipio:</strong> <strong>${city}</strong></p>` : ''}
-                        <p><strong>Distribuidor Asignado:</strong> <span style="color:#0284c7; font-weight:700;">${dist.nombre}</span> &lt;<a href="mailto:${dist.email}">${dist.email}</a>&gt;</p>
+                        <p><strong>Distribuidor Asignado:</strong> <span style="color:#0284c7; font-weight:700;">${dist.nombre}</span> &lt;${distEmailLinks}&gt;</p>
                         <p><strong>Equipo de Interés:</strong> ${l.product_interest || 'General'}</p>
                         <p><strong>Unidades:</strong> ${l.units_count || 1}</p>
                         <p><strong>Mensaje / Comentarios:</strong></p>
@@ -1328,7 +1419,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const status = filterLeadStatus?.value || 'all';
 
         const filtered = allLeads.filter(l => {
-            const dist = getDistributorForState(l.state);
+            const dist = getDistributorForLead(l);
             const email = (dist.email || '').toLowerCase();
 
             let matchesDist = true;
@@ -1339,6 +1430,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                     matchesDist = email.includes('saul');
                 } else if (selectedDistributorFilter === 'fernando') {
                     matchesDist = email.includes('fernando');
+                } else if (selectedDistributorFilter === 'carlos') {
+                    matchesDist = email.includes('carlos.gaytan') || email.includes('cookingdepot') || email.includes('manrich');
+                } else if (selectedDistributorFilter === 'edmundo') {
+                    matchesDist = email.includes('edmundo.victoria') || email.includes('torrey.store') || email.includes('kitchendepotzac');
                 } else if (selectedDistributorFilter === 'ascencion') {
                     matchesDist = email.includes('ascencion') || email.includes('ascencio');
                 } else if (selectedDistributorFilter === 'vergara') {
@@ -1348,7 +1443,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             }
 
-            const city = l.city || (l.notes && l.notes.match(/Ciudad:\s*([^|]+)/)?.[1]?.trim()) || '';
+            const city = extractLeadCity(l);
 
             const matchesQuery = (
                 (l.full_name && l.full_name.toLowerCase().includes(query)) ||

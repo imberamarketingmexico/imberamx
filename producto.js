@@ -527,7 +527,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                 return;
             }
 
-            const enteredCity = document.getElementById('pq_city')?.value?.trim() || '';
+            const cityInput = document.getElementById('pq_city');
+            const enteredCity = cityInput?.value?.trim() || '';
+            if (cityInput && !enteredCity) {
+                alert('Por favor ingresa tu Ciudad o Municipio para poder canalizar correctamente tu cotización.');
+                cityInput.focus();
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                }
+                return;
+            }
             const enteredEmail = document.getElementById('pq_email')?.value?.trim() || '';
 
             // Bloqueo Anti-Spam: Rechazar correos falsos / bots de @somewhere.com
@@ -556,7 +566,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             };
 
             const distributor = (typeof window.getDistributorByState === 'function')
-                ? window.getDistributorByState(payload.state)
+                ? window.getDistributorByState(payload.state, enteredCity)
                 : null;
             payload.notes = [
                 distributor ? `Distribuidor asignado: ${distributor.nombre} (${distributor.email})` : null,

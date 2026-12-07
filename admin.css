@@ -1468,7 +1468,7 @@ input[type=number] {
 
 .distributor-cards-grid {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 12px;
 }
 
@@ -1499,6 +1499,8 @@ input[type=number] {
 .dist-metric-card.card-ascencion { border-top-color: #f59e0b; }
 .dist-metric-card.card-vergara { border-top-color: #6366f1; }
 .dist-metric-card.card-gastelum { border-top-color: #0d9488; }
+.dist-metric-card.card-carlos { border-top-color: #7c3aed; }
+.dist-metric-card.card-edmundo { border-top-color: #ea580c; }
 
 .dist-metric-card.active {
     background: #f0f7ff !important;
@@ -1530,6 +1532,8 @@ input[type=number] {
 .avatar-ascencion { background: #fef3c7; color: #d97706; }
 .avatar-vergara { background: #e0e7ff; color: #4f46e5; }
 .avatar-gastelum { background: #ccfbf1; color: #0f766e; }
+.avatar-carlos { background: #ede9fe; color: #7c3aed; }
+.avatar-edmundo { background: #ffedd5; color: #ea580c; }
 
 .dist-card-data {
     text-align: right;
@@ -1566,6 +1570,8 @@ input[type=number] {
 .card-ascencion .dist-card-zone { color: #d97706; }
 .card-vergara .dist-card-zone { color: #4f46e5; }
 .card-gastelum .dist-card-zone { color: #0f766e; }
+.card-carlos .dist-card-zone { color: #7c3aed; }
+.card-edmundo .dist-card-zone { color: #ea580c; }
 
 .dist-card-name {
     font-size: 13.5px;
@@ -1599,9 +1605,9 @@ input[type=number] {
     border-radius: 0 0 13px 13px;
 }
 
-@media (max-width: 1440px) {
+@media (max-width: 1200px) {
     .distributor-cards-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 

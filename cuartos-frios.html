@@ -1109,8 +1109,8 @@
                                     </div>
                                 </div>
                                 <div class="cf-input-wrap">
-                                    <label for="cf-ciudad">Ciudad o Municipio</label>
-                                    <input type="text" id="cf-ciudad" placeholder="Ingresa tu ciudad o municipio">
+                                    <label for="cf-ciudad">Ciudad o Municipio *</label>
+                                    <input type="text" id="cf-ciudad" placeholder="Ingresa tu ciudad o municipio" required>
                                 </div>
                             </div>
                             <div class="cf-form-group">
@@ -1191,7 +1191,7 @@
     <script src="/catalog-data.js?v=3.0"></script>
     <script src="supabase.js" defer></script>
     <script src="supabase-client.js" defer></script>
-    <script src="/main.js?v=3.1" defer></script>
+    <script src="/main.js?v=3.2" defer></script>
 
     <script>
       async function enviarCuartosFriosLead(e) {
@@ -1230,9 +1230,17 @@
             submitBtn.innerHTML = originalText;
             return;
         }
-        const enteredCity = document.getElementById('cf-ciudad')?.value?.trim() || '';
+        const cfCityInput = document.getElementById('cf-ciudad');
+        const enteredCity = cfCityInput?.value?.trim() || '';
+        if (cfCityInput && !enteredCity) {
+            alert('Por favor ingresa tu Ciudad o Municipio para continuar.');
+            cfCityInput.focus();
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+            return;
+        }
         const distributor = (typeof window.getDistributorByState === 'function')
-          ? window.getDistributorByState(selectedState)
+          ? window.getDistributorByState(selectedState, enteredCity)
           : null;
 
         const leadData = {

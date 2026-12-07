@@ -29,7 +29,7 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="admin.css?v=20261117_v2">
+    <link rel="stylesheet" href="admin.css?v=20261207_v1">
     <style>
         /* DISTRIBUTOR ACCOUNTING PANEL & CARDS */
         .distributor-accounting-panel {
@@ -90,7 +90,7 @@
         }
         .distributor-cards-grid {
             display: grid;
-            grid-template-columns: repeat(6, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 14px;
         }
         .dist-metric-card {
@@ -118,6 +118,8 @@
         .dist-metric-card.card-ascencion { border-top-color: #f59e0b; }
         .dist-metric-card.card-vergara { border-top-color: #6366f1; }
         .dist-metric-card.card-gastelum { border-top-color: #0d9488; }
+        .dist-metric-card.card-carlos { border-top-color: #7c3aed; }
+        .dist-metric-card.card-edmundo { border-top-color: #ea580c; }
 
         .dist-metric-card.active {
             background: #f0f7ff !important;
@@ -147,6 +149,8 @@
         .avatar-ascencion { background: #fef3c7; color: #d97706; }
         .avatar-vergara { background: #e0e7ff; color: #4f46e5; }
         .avatar-gastelum { background: #ccfbf1; color: #0f766e; }
+        .avatar-carlos { background: #ede9fe; color: #7c3aed; }
+        .avatar-edmundo { background: #ffedd5; color: #ea580c; }
 
         .dist-card-data {
             text-align: right;
@@ -179,6 +183,8 @@
         .card-ascencion .dist-card-zone { color: #d97706; }
         .card-vergara .dist-card-zone { color: #4f46e5; }
         .card-gastelum .dist-card-zone { color: #0f766e; }
+        .card-carlos .dist-card-zone { color: #7c3aed; }
+        .card-edmundo .dist-card-zone { color: #ea580c; }
 
         .dist-card-name {
             font-size: 13.5px;
@@ -209,9 +215,9 @@
             padding: 8px 12px;
             border-radius: 0 0 13px 13px;
         }
-        @media (max-width: 1440px) {
+        @media (max-width: 1200px) {
             .distributor-cards-grid {
-                grid-template-columns: repeat(3, 1fr);
+                grid-template-columns: repeat(2, 1fr);
             }
         }
         @media (max-width: 860px) {
@@ -507,24 +513,41 @@
                                 <div class="dist-card-states"><i class="fa-solid fa-location-dot" style="color:#0284c7; margin-right:4px;"></i> Jalisco, Gto, Qro, Mich, Ags, Col, Nay, Hgo</div>
                             </div>
 
-                            <!-- 4. Ascención Zúñiga -->
-                            <div class="dist-metric-card card-ascencion" data-dist="ascencion" title="Clic para filtrar prospectos de Ascención">
+                            <!-- 4. Carlos Gaytán -->
+                            <div class="dist-metric-card card-carlos" data-dist="carlos" title="Clic para filtrar prospectos de Carlos Gaytán">
                                 <div class="dist-card-top">
-                                    <div class="dist-avatar-box avatar-ascencion">
+                                    <div class="dist-avatar-box avatar-carlos">
                                         <i class="fa-solid fa-user-tie"></i>
                                     </div>
                                     <div class="dist-card-data">
-                                        <span class="dist-count-num" id="distKpiAscencion">0</span>
+                                        <span class="dist-count-num" id="distKpiCarlos">0</span>
                                         <span class="dist-count-unit">leads</span>
                                     </div>
                                 </div>
-                                <div class="dist-card-zone">Zona Norte</div>
-                                <div class="dist-card-name">Ascención Zúñiga</div>
-                                <div class="dist-card-email" title="ascencion.zuniga@aeritek.com">ascencion.zuniga@aeritek.com</div>
-                                <div class="dist-card-states"><i class="fa-solid fa-location-dot" style="color:#d97706; margin-right:4px;"></i> Nuevo León, Tamps, SLP, Zac, Coahuila</div>
+                                <div class="dist-card-zone">Zona Noreste</div>
+                                <div class="dist-card-name">Carlos Gaytán</div>
+                                <div class="dist-card-email" title="carlos.gaytan@aeritek.com (con Cooking Depot / Manrich)">carlos.gaytan@aeritek.com</div>
+                                <div class="dist-card-states"><i class="fa-solid fa-location-dot" style="color:#7c3aed; margin-right:4px;"></i> NL, Coahuila (sin Torreón), Tamaulipas</div>
                             </div>
 
-                            <!-- 5. José Vergara -->
+                            <!-- 5. Edmundo Victoria -->
+                            <div class="dist-metric-card card-edmundo" data-dist="edmundo" title="Clic para filtrar prospectos de Edmundo Victoria">
+                                <div class="dist-card-top">
+                                    <div class="dist-avatar-box avatar-edmundo">
+                                        <i class="fa-solid fa-user-tie"></i>
+                                    </div>
+                                    <div class="dist-card-data">
+                                        <span class="dist-count-num" id="distKpiEdmundo">0</span>
+                                        <span class="dist-count-unit">leads</span>
+                                    </div>
+                                </div>
+                                <div class="dist-card-zone">Zona Centro-Norte</div>
+                                <div class="dist-card-name">Edmundo Victoria</div>
+                                <div class="dist-card-email" title="edmundo.victoria@aeritek.com (con Torrey Store / Kitchen Depot)">edmundo.victoria@aeritek.com</div>
+                                <div class="dist-card-states"><i class="fa-solid fa-location-dot" style="color:#ea580c; margin-right:4px;"></i> San Luis Potosí, Zacatecas</div>
+                            </div>
+
+                            <!-- 6. José Vergara -->
                             <div class="dist-metric-card card-vergara" data-dist="vergara" title="Clic para filtrar prospectos de José Vergara">
                                 <div class="dist-card-top">
                                     <div class="dist-avatar-box avatar-vergara">
@@ -541,7 +564,7 @@
                                 <div class="dist-card-states"><i class="fa-solid fa-location-dot" style="color:#4f46e5; margin-right:4px;"></i> CDMX, Edo. Méx, Morelos, Guerrero</div>
                             </div>
 
-                            <!-- 6. José Gastélum -->
+                            <!-- 7. José Gastélum -->
                             <div class="dist-metric-card card-gastelum" data-dist="gastelum" title="Clic para filtrar prospectos de José Gastélum">
                                 <div class="dist-card-top">
                                     <div class="dist-avatar-box avatar-gastelum">
@@ -552,10 +575,27 @@
                                         <span class="dist-count-unit">leads</span>
                                     </div>
                                 </div>
-                                <div class="dist-card-zone">Zona Pacífico / Resto</div>
+                                <div class="dist-card-zone">Zona Pacífico / Torreón</div>
                                 <div class="dist-card-name">José Gastélum</div>
                                 <div class="dist-card-email" title="jose.gastelum@aeritek.com">jose.gastelum@aeritek.com</div>
-                                <div class="dist-card-states"><i class="fa-solid fa-location-dot" style="color:#0d9488; margin-right:4px;"></i> Resto del país / Otros estados</div>
+                                <div class="dist-card-states"><i class="fa-solid fa-location-dot" style="color:#0d9488; margin-right:4px;"></i> Torreón (Coah.) y Resto del país</div>
+                            </div>
+
+                            <!-- 8. Ascención Zúñiga (Histórico) -->
+                            <div class="dist-metric-card card-ascencion" data-dist="ascencion" title="Clic para filtrar prospectos históricos de Ascención">
+                                <div class="dist-card-top">
+                                    <div class="dist-avatar-box avatar-ascencion">
+                                        <i class="fa-solid fa-clock-rotate-left"></i>
+                                    </div>
+                                    <div class="dist-card-data">
+                                        <span class="dist-count-num" id="distKpiAscencion">0</span>
+                                        <span class="dist-count-unit">leads</span>
+                                    </div>
+                                </div>
+                                <div class="dist-card-zone">Zona Norte (Histórico)</div>
+                                <div class="dist-card-name">Ascención Zúñiga</div>
+                                <div class="dist-card-email" title="ascencion.zuniga@aeritek.com">ascencion.zuniga@aeritek.com</div>
+                                <div class="dist-card-states"><i class="fa-solid fa-box-archive" style="color:#d97706; margin-right:4px;"></i> Registros históricos anteriores</div>
                             </div>
                         </div>
                     </div>
@@ -1483,7 +1523,7 @@
             document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"><\/script>');
         }
     </script>
-    <script src="admin.js?v=20261028_v1"></script>
+    <script src="admin.js?v=20261207_v1"></script>
 </body>
 </html>
 

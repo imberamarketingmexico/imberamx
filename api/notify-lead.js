@@ -5,7 +5,7 @@
  * Con copia (CC): marketing@imberacooling.com
  */
 
-export function getDistributorForState(rawState) {
+export function getDistributorForState(rawState, rawCity = '') {
     if (!rawState || typeof rawState !== 'string') {
         return {
             email: 'jose.gastelum@aeritek.com',
@@ -19,6 +19,21 @@ export function getDistributorForState(rawState) {
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
         .trim();
+
+    const cleanCity = (rawCity && typeof rawCity === 'string' ? rawCity : '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+
+    // 0. Excepción Torreón (Coahuila) -> jose.gastelum@aeritek.com
+    if (cleanCity.includes('torreon') || clean.includes('torreon')) {
+        return {
+            email: 'jose.gastelum@aeritek.com',
+            nombre: 'José Gastélum (Torreón)',
+            estado: rawState
+        };
+    }
 
     // 1. elidiana.sanchez@aeritek.com : Puebla, Veracruz, Tlaxcala, Oaxaca
     if (['puebla', 'veracruz', 'tlaxcala', 'oaxaca'].some(s => clean.includes(s))) {
@@ -47,11 +62,46 @@ export function getDistributorForState(rawState) {
         };
     }
 
-    // 4. ascencion.zuniga@aeritek.com : Nuevo León, Tamaulipas, San Luis Potosí, Zacatecas, Coahuila
-    if (['nuevo leon', 'tamaulipas', 'san luis potosi', 'zacatecas', 'coahuila'].some(s => clean.includes(s))) {
+    // 4A. Nuevo León / Coahuila (sin Torreón) -> Cooking Depot + Carlos Gaytán
+    if (clean.includes('nuevo leon') || clean.includes('coahuila')) {
         return {
-            email: 'ascencion.zuniga@aeritek.com',
-            nombre: 'Ascención Zúñiga',
+            email: 'mayra.lopez@cookingdepot.com; carlos.gaytan@aeritek.com',
+            nombre: 'Cooking Depot / Carlos Gaytán',
+            contacto_email: 'mayra.lopez@cookingdepot.com',
+            ejecutivo_email: 'carlos.gaytan@aeritek.com',
+            estado: rawState
+        };
+    }
+
+    // 4B. Tamaulipas -> Manrich + Carlos Gaytán
+    if (clean.includes('tamaulipas')) {
+        return {
+            email: 'ventas3@manrich.com.mx; carlos.gaytan@aeritek.com',
+            nombre: 'Manrich / Carlos Gaytán',
+            contacto_email: 'ventas3@manrich.com.mx',
+            ejecutivo_email: 'carlos.gaytan@aeritek.com',
+            estado: rawState
+        };
+    }
+
+    // 4C. San Luis Potosí -> Torrey Store SLP + Edmundo Victoria
+    if (clean.includes('san luis potosi')) {
+        return {
+            email: 'slp@torrey.store; edmundo.victoria@aeritek.com',
+            nombre: 'Torrey Store SLP / Edmundo Victoria',
+            contacto_email: 'slp@torrey.store',
+            ejecutivo_email: 'edmundo.victoria@aeritek.com',
+            estado: rawState
+        };
+    }
+
+    // 4D. Zacatecas -> Kitchen Depot Zacatecas + Edmundo Victoria
+    if (clean.includes('zacatecas')) {
+        return {
+            email: 'kitchendepotzac@gmail.com; edmundo.victoria@aeritek.com',
+            nombre: 'Kitchen Depot Zacatecas / Edmundo Victoria',
+            contacto_email: 'kitchendepotzac@gmail.com',
+            ejecutivo_email: 'edmundo.victoria@aeritek.com',
             estado: rawState
         };
     }
@@ -105,7 +155,7 @@ export default async function handler(req, res) {
         }
         const rawCity = (body.ciudad || body.city || '').trim();
         const hasCity = rawCity && rawCity.toLowerCase() !== 'no especificada';
-        const distributor = getDistributorForState(rawState);
+        const distributor = getDistributorForState(rawState, hasCity ? rawCity : '');
         const estadoFormateado = hasCity ? `${rawState} (Ciudad: ${rawCity})` : (rawState || 'No especificado');
 
         const enrichedBody = {
@@ -114,9 +164,11 @@ export default async function handler(req, res) {
             estado_solo: rawState || 'No especificado',
             ciudad: hasCity ? rawCity : 'No especificada',
             city: hasCity ? rawCity : 'No especificada',
-            // Enrutamiento automático
+            // Enrutamiento automático (soporta múltiples correos separados por ";")
             distribuidor_email: distributor.email,
             distribuidor_nombre: distributor.nombre,
+            contacto_distribuidor: distributor.contacto_email || distributor.email,
+            ejecutivo_imbera: distributor.ejecutivo_email || distributor.email,
             destinatario: distributor.email,
             para: distributor.email,
             to: distributor.email,
