@@ -132,10 +132,24 @@ export function getDistributorForState(rawState, rawCity = '') {
     };
 }
 
+const ALLOWED_ORIGINS = new Set([
+    'https://mx.imberacooling.com',
+    'https://www.mx.imberacooling.com'
+]);
+
 export default async function handler(req, res) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    const requestOrigin = (req.headers?.origin || '').trim();
+    const allowOrigin = ALLOWED_ORIGINS.has(requestOrigin)
+        ? requestOrigin
+        : 'https://mx.imberacooling.com';
+
+    res.setHeader('Access-Control-Allow-Origin', allowOrigin);
+    res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
 
     if (req.method === 'OPTIONS') {
         return res.status(200).end();

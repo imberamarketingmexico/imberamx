@@ -1,8 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /admin.html
-Disallow: /admin.css
-Disallow: /admin.js
 
 # AI & LLM Agents
 User-agent: GPTBot
