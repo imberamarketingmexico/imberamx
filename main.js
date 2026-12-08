@@ -769,11 +769,12 @@ document.addEventListener('DOMContentLoaded', () => {
             .toLowerCase()
             .trim();
 
-        // 0. Excepción Torreón (Coahuila) -> jose.gastelum@aeritek.com
+        // 0. Excepción Torreón (Coahuila) -> jose.gastelum@aeritek.com (CC Ascención + Marketing)
         if (cleanCity.includes('torreon') || clean.includes('torreon')) {
             return {
                 email: 'jose.gastelum@aeritek.com',
                 nombre: 'José Gastélum (Torreón)',
+                cc: 'marketing@imberacooling.com; ascencion.zuniga@aeritek.com',
                 estado: rawState
             };
         }
@@ -805,46 +806,50 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         }
 
-        // 4A. Nuevo León / Coahuila (sin Torreón) -> Cooking Depot + Carlos Gaytán
+        // 4A. Nuevo León / Coahuila (sin Torreón) -> Cooking Depot + Carlos Gaytán (CC Ascención + Marketing)
         if (clean.includes('nuevo leon') || clean.includes('coahuila')) {
             return {
                 email: 'mayra.lopez@cookingdepot.com; carlos.gaytan@aeritek.com',
                 nombre: 'Cooking Depot / Carlos Gaytán',
                 contacto_email: 'mayra.lopez@cookingdepot.com',
                 ejecutivo_email: 'carlos.gaytan@aeritek.com',
+                cc: 'marketing@imberacooling.com; ascencion.zuniga@aeritek.com',
                 estado: rawState
             };
         }
 
-        // 4B. Tamaulipas -> Manrich + Carlos Gaytán
+        // 4B. Tamaulipas -> Manrich + Carlos Gaytán (CC Ascención + Marketing)
         if (clean.includes('tamaulipas')) {
             return {
                 email: 'ventas3@manrich.com.mx; carlos.gaytan@aeritek.com',
                 nombre: 'Manrich / Carlos Gaytán',
                 contacto_email: 'ventas3@manrich.com.mx',
                 ejecutivo_email: 'carlos.gaytan@aeritek.com',
+                cc: 'marketing@imberacooling.com; ascencion.zuniga@aeritek.com',
                 estado: rawState
             };
         }
 
-        // 4C. San Luis Potosí -> Torrey Store SLP + Edmundo Victoria
+        // 4C. San Luis Potosí -> Torrey Store SLP + Edmundo Victoria (CC Ascención + Marketing)
         if (clean.includes('san luis potosi')) {
             return {
                 email: 'slp@torrey.store; edmundo.victoria@aeritek.com',
                 nombre: 'Torrey Store SLP / Edmundo Victoria',
                 contacto_email: 'slp@torrey.store',
                 ejecutivo_email: 'edmundo.victoria@aeritek.com',
+                cc: 'marketing@imberacooling.com; ascencion.zuniga@aeritek.com',
                 estado: rawState
             };
         }
 
-        // 4D. Zacatecas -> Kitchen Depot Zacatecas + Edmundo Victoria
+        // 4D. Zacatecas -> Kitchen Depot Zacatecas + Edmundo Victoria (CC Ascención + Marketing)
         if (clean.includes('zacatecas')) {
             return {
                 email: 'kitchendepotzac@gmail.com; edmundo.victoria@aeritek.com',
                 nombre: 'Kitchen Depot Zacatecas / Edmundo Victoria',
                 contacto_email: 'kitchendepotzac@gmail.com',
                 ejecutivo_email: 'edmundo.victoria@aeritek.com',
+                cc: 'marketing@imberacooling.com; ascencion.zuniga@aeritek.com',
                 estado: rawState
             };
         }
@@ -940,8 +945,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 destinatario: distributor.email,
                 para: distributor.email,
                 to: distributor.email,
-                cc: 'marketing@imberacooling.com',
-                copia: 'marketing@imberacooling.com',
+                cc: distributor.cc || 'marketing@imberacooling.com',
+                copia: distributor.cc || 'marketing@imberacooling.com',
                 distribuidor: `${distributor.nombre} <${distributor.email}>`,
                 asunto: `Nuevo Prospecto Imbera [${hasCity ? rawCity + ', ' : ''}${rawState}] - ${lead.nombre || lead.full_name || 'Prospecto Web'}`
             };
