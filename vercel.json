@@ -62,6 +62,15 @@
       ]
     },
     {
+      "source": "/images/diagramas/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
       "source": "/(encuesta|encuesta/.*|encuesta\\.html|encuesta-admin\\.html|encuesta\\.js|encuesta-admin\\.js|encuesta\\.css|encuesta-admin\\.css)",
       "headers": [
         {
